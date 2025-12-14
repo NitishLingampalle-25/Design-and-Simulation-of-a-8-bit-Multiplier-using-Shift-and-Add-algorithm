@@ -1,0 +1,53 @@
+module shift_Add(
+    input clk,
+    input rst,
+    input start,
+    input [7:0] M,
+    input [7:0] Q,
+    output reg [15:0] result,
+    output reg done
+);
+
+    reg [7:0] A, Q_reg, M_reg;
+    reg C;
+    reg [3:0] count;
+    wire [8:0] add_out;
+    reg [16:0] next_val;
+
+    assign add_out = A + M_reg;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            A <= 0;
+            Q_reg <= 0;
+            M_reg <= 0;
+            C <= 0;
+            count <= 0;
+            result <= 0;
+            done <= 0;
+        end else if (start) begin
+            A <= 0;
+            Q_reg <= Q;
+            M_reg <= M;
+            C <= 0;
+            count <= 8;
+            done <= 0;
+        end else if (count > 0) begin
+            if (Q_reg[0])
+                next_val = {add_out, Q_reg};
+            else
+                next_val = {C, A, Q_reg};
+
+            next_val = next_val >> 1;
+
+            {C, A, Q_reg} <= next_val;
+
+            count <= count - 1;
+
+            if (count == 1) begin
+                result <= {next_val[15:8], next_val[7:0]};
+                done <= 1;
+            end
+        end
+    end
+endmodule
