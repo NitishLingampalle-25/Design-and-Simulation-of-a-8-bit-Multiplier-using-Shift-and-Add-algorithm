@@ -1,0 +1,26 @@
+module mul_shift_tb;
+reg clk,rst,start;
+reg [7:0] M,Q;
+
+wire [15:0] result;
+wire done;
+
+always #5 clk=~clk;
+
+shift_Add uut (clk,rst,start,M,Q,result,done);
+
+initial 
+ begin 
+  clk=0;rst=1;
+  #10 rst=0;
+  M=8'd8;
+  Q=8'd9;
+  start=1;
+  
+  #10 start=0;
+  wait(done);
+  $monitor(" M = %d, Q = %d , result = %d",M,Q,result);
+  
+  #20 $finish;
+ end
+endmodule
